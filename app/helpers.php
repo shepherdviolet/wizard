@@ -251,7 +251,7 @@ function jsonFlatten(string $json): array
     $result = [];
 
     $setCurrent = function ($prefix, $type) use (&$result) {
-        if (ends_with($prefix, '.[]')) {
+        if (Str::endsWith($prefix, '.[]')) {
             $result[substr($prefix, 0, -3)] = "array({$type})";
         } else {
             $result[$prefix] = $type;
@@ -361,15 +361,22 @@ function resourceVersion()
  */
 function jwt_create_token(array $payloads, $expire = 3600 * 2)
 {
-    $builder = new \Lcobucci\JWT\Builder();
+    $config = \Lcobucci\JWT\Configuration::forSymmetricSigner(
+        new \Lcobucci\JWT\Signer\Hmac\Sha256(),
+        \Lcobucci\JWT\Signer\Key\InMemory::plainText((string) config('wizard.jwt_secret'))
+    );
+
+    $now = new \DateTimeImmutable();
+
+    $builder = $config->builder();
     foreach ($payloads as $key => $payload) {
-        $builder->set($key, $payload);
+        $builder = $builder->withClaim($key, $payload);
     }
 
-    return $builder->setIssuedAt(time())
-        ->setExpiration(time() + $expire)
-        ->sign(new \Lcobucci\JWT\Signer\Hmac\Sha256(), config('wizard.jwt_secret'))
-        ->getToken();
+    return $builder
+        ->issuedAt($now)
+        ->expiresAt($now->modify("+{$expire} seconds"))
+        ->getToken($config->signer(), $config->signingKey());
 }
 
 /**
@@ -381,14 +388,19 @@ function jwt_create_token(array $payloads, $expire = 3600 * 2)
  */
 function jwt_parse_token(string $token)
 {
-    $token = (new \Lcobucci\JWT\Parser())->parse($token);
+    $config = \Lcobucci\JWT\Configuration::forSymmetricSigner(
+        new \Lcobucci\JWT\Signer\Hmac\Sha256(),
+        \Lcobucci\JWT\Signer\Key\InMemory::plainText((string) config('wizard.jwt_secret'))
+    );
 
-    if (!$token->verify(new \Lcobucci\JWT\Signer\Hmac\Sha256(), config('wizard.jwt_secret'))) {
+    $token = $config->parser()->parse($token);
+
+    if (!$config->validator()->validate($token, new \Lcobucci\JWT\Validation\Constraint\SignedWith($config->signer(), $config->signingKey()))) {
         throw new \App\Exceptions\ValidationException('页面Token无效，请刷新后重试');
     }
 
-    $validation = new \Lcobucci\JWT\ValidationData();
-    if (!$token->validate($validation)) {
+    $now = new \DateTimeImmutable();
+    if ($token->isExpired($now) || !$token->hasBeenIssuedBefore($now)) {
         throw new \App\Exceptions\ValidationException('页面已过期，请刷新页面后重新提交');
     }
 
@@ -404,7 +416,7 @@ function jwt_parse_token(string $token)
  */
 function user_face($id)
 {
-    $identicon = new Identicon\Identicon();
+    $identicon = new \Yzalis\Identicon\Identicon();
     return $identicon->getImageDataUri($id);
 }
 

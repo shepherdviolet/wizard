@@ -17,13 +17,13 @@ use App\Policies\ProjectPolicy;
 use App\Repositories\Document;
 use App\Repositories\DocumentHistory;
 use App\Repositories\DocumentScore;
+use App\Components\Formatter;
 use App\Repositories\PageShare;
 use App\Repositories\Project;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use SoapBox\Formatter\Formatter;
 
 class DocumentController extends Controller
 {

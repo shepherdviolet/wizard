@@ -64,6 +64,7 @@ class Kernel extends HttpKernel
             'can'        => \Illuminate\Auth\Middleware\Authorize::class,
             'guest'      => \App\Http\Middleware\RedirectIfAuthenticated::class,
             'throttle'   => \Illuminate\Routing\Middleware\ThrottleRequests::class,
+            'signed'     => \Illuminate\Routing\Middleware\ValidateSignature::class,
             'locale'     => Locale::class,
             'share'      => SharePermission::class,
             'global-auth' => GlobalAuth::class,

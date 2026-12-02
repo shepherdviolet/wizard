@@ -26,3 +26,5 @@ storage/framework/sessions/*
 storage/framework/views/*
 storage/logs/*
 bootstrap/cache/*
+harness-temp/
+AGENTS.md

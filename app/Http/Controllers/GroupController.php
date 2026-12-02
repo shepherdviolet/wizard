@@ -14,6 +14,7 @@ use App\Repositories\Group;
 use App\Repositories\Project;
 use App\Repositories\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class GroupController extends Controller
@@ -240,7 +241,7 @@ class GroupController extends Controller
 
         $projectIds = [];
         foreach ($projects as $pro) {
-            if (starts_with($pro, '#')) {
+            if (Str::startsWith($pro, '#')) {
                 /** @var Catalog $catalog */
                 $catalog = Catalog::where('id', trim($pro, '#'))->firstOrFail();
                 foreach ($catalog->projects()->pluck('id')->toArray() as $projectId) {

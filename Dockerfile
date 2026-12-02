@@ -1,4 +1,4 @@
-FROM php:7.4.30-apache
+FROM php:8.3-apache
 RUN groupmod -g 1000 www-data && usermod -u 1000 www-data
 
 WORKDIR /webroot
@@ -29,16 +29,16 @@ RUN apt-get update && apt-get install -y \
     && docker-php-ext-install -j$(nproc) pcntl exif pdo_mysql zip ldap \
     && docker-php-ext-configure gd --with-jpeg=/usr/include --with-freetype=/usr/include/freetype2/ \
     && docker-php-ext-install -j$(nproc) gd
-RUN wget https://getcomposer.org/download/2.3.10/composer.phar \
+RUN wget https://getcomposer.org/download/2.8.5/composer.phar \
     && mv composer.phar /usr/bin/composer.phar \
     && chmod +x /usr/bin/composer.phar \
     && ln -s /usr/bin/composer.phar /usr/bin/composer \
-    && php /usr/bin/composer config -g repo.packagist composer https://mirrors.aliyun.com/composer/
+    && php /usr/bin/composer config -g repo.packagist composer https://mirrors.cloud.tencent.com/composer/
 
 RUN a2enmod rewrite
 RUN a2enmod headers
 
-COPY ./composer.json /webroot/
+COPY ./composer.json ./composer.lock /webroot/
 RUN php /usr/bin/composer install --prefer-dist --no-autoloader --no-scripts --no-dev
 
 COPY ./ /webroot

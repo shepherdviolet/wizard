@@ -8,6 +8,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Components\Formatter;
 use App\Policies\ProjectPolicy;
 use App\Repositories\Document;
 use App\Repositories\Project;
@@ -15,8 +16,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Mpdf\Mpdf;
 use Log;
-use SoapBox\Formatter\Formatter;
-use ZipStream\Option\Archive;
 use ZipStream\ZipStream;
 
 class BatchExportController extends Controller
@@ -113,12 +112,9 @@ class BatchExportController extends Controller
     {
         set_time_limit(self::TIMEOUT);
 
-        $options = new Archive();
-        $options->setSendHttpHeaders(true);
-
         $url = rtrim(config('app.url'), '/');
 
-        $zip = new ZipStream("{$project->name}.zip", $options);
+        $zip = new ZipStream(outputName: "{$project->name}.zip", sendHttpHeaders: true);
         $this->traverseNavigators(
             $navigators,
             function ($id, array $parents) use ($documents, $zip, $url) {

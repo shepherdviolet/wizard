@@ -52,7 +52,7 @@ class RegisterController extends Controller
         $rules = [
             'name'     => 'required|string|max:255',
             'email'    => 'required|string|email|max:255|unique:wz_users',
-            'password' => 'required|string|min:6|confirmed',
+            'password' => 'required|string|min:8|confirmed|password_strength',
         ];
 
         if (config('wizard.register_invitation')) {

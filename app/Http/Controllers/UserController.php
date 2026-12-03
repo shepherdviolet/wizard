@@ -9,6 +9,7 @@
 namespace App\Http\Controllers;
 
 
+use App\Events\UserCreated;
 use App\Exceptions\ValidationException;
 use App\Http\Controllers\Auth\UserActivateChannel;
 use App\Repositories\Group;
@@ -185,6 +186,105 @@ class UserController extends Controller
     }
 
     /**
+     * 创建用户页面
+     *
+     * @param Request $request
+     *
+     * @return \Illuminate\Contracts\View\Factory|\Illuminate\View\View
+     */
+    public function createUser(Request $request)
+    {
+        return view('user.user-create', [
+            'op' => 'users',
+        ]);
+    }
+
+    /**
+     * 创建用户
+     *
+     * @param Request $request
+     *
+     * @return \Illuminate\Http\RedirectResponse|\Illuminate\Routing\Redirector
+     */
+    public function createUserHandle(Request $request)
+    {
+        $this->validate(
+            $request,
+            [
+                'name'     => 'required|string|max:255|username_unique',
+                'email'    => 'required|string|email|max:255|unique:wz_users',
+                'password' => 'required|string|min:8|confirmed|password_strength',
+            ],
+            [
+                'name.required'         => '用户名不能为空',
+                'name.max'              => '用户名长度不能超过255个字符',
+                'name.username_unique'  => '用户名已经存在',
+                'email.required'        => '邮箱不能为空',
+                'email.email'           => '邮箱格式不正确',
+                'email.unique'          => '该邮箱已被注册',
+                'password.required'     => __('passwords.validation.new_password_required'),
+                'password.string'       => __('passwords.validation.new_password_invalidate'),
+                'password.min'          => __('passwords.validation.new_password_at_least'),
+                'password.confirmed'    => __('passwords.validation.new_password_confirm_failed'),
+                'password.password_strength' => __('passwords.validation.password_strength'),
+            ]
+        );
+
+        $user = User::create([
+            'name'     => $request->input('name'),
+            'email'    => $request->input('email'),
+            'password' => bcrypt($request->input('password')),
+            'role'     => User::ROLE_NORMAL,
+            'status'   => User::STATUS_ACTIVATED,
+        ]);
+
+        event(new UserCreated($user));
+
+        $this->alertSuccess('用户创建成功');
+
+        return redirect(wzRoute('admin:user', ['id' => $user->id]));
+    }
+
+    /**
+     * 管理员重置用户密码
+     *
+     * @param Request $request
+     * @param         $id
+     *
+     * @return \Illuminate\Http\RedirectResponse|\Illuminate\Routing\Redirector
+     */
+    public function resetPassword(Request $request, $id)
+    {
+        // 禁止在“用户管理”下重置自己的密码
+        if ($id == \Auth::user()->id) {
+            $this->alertError('不能重置当前登录用户自己的密码，请在个人中心的“修改密码”中操作');
+            return redirect(wzRoute('admin:user', ['id' => $id, 'tab' => 'reset-password']));
+        }
+
+        $this->validate(
+            $request,
+            [
+                'password' => 'required|string|min:8|confirmed|password_strength',
+            ],
+            [
+                'password.required'          => __('passwords.validation.new_password_required'),
+                'password.string'            => __('passwords.validation.new_password_invalidate'),
+                'password.min'               => __('passwords.validation.new_password_at_least'),
+                'password.confirmed'         => __('passwords.validation.new_password_confirm_failed'),
+                'password.password_strength' => __('passwords.validation.password_strength'),
+            ]
+        );
+
+        $user = User::where('id', $id)->firstOrFail();
+        $user->password = \Hash::make($request->input('password'));
+        $user->save();
+
+        $this->alertSuccess('密码重置成功');
+
+        return redirect(wzRoute('admin:user', ['id' => $id, 'tab' => 'reset-password']));
+    }
+
+    /**
      * 修改密码页面
      *
      * @param Request $request
@@ -211,7 +311,7 @@ class UserController extends Controller
             $request,
             [
                 'original_password' => 'required|user_password',
-                'password'          => 'required|string|min:6|confirmed'
+                'password'          => 'required|string|min:8|confirmed|password_strength'
             ],
             [
                 'original_password.required'      => __('passwords.validation.original_password_required'),
@@ -220,6 +320,7 @@ class UserController extends Controller
                 'password.string'                 => __('passwords.validation.new_password_invalidate'),
                 'password.min'                    => __('passwords.validation.new_password_at_least'),
                 'password.confirmed'              => __('passwords.validation.new_password_confirm_failed'),
+                'password.password_strength'      => __('passwords.validation.password_strength'),
             ]
         );
 
@@ -240,6 +341,9 @@ class UserController extends Controller
      */
     public function activate(Request $request)
     {
+        if (!$request->filled('token')) {
+            abort(422, '很抱歉！此激活链接已失效');
+        }
         try {
             $token = jwt_parse_token($request->input('token'));
             $user_id = $token->claims()->get('uid');

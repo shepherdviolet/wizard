@@ -28,6 +28,25 @@ use Illuminate\Support\Str;
  */
 function wzRoute($name, $parameters = [], $absolute = false)
 {
+    // Laravel 12 不再用剩余参数顺序填补未匹配的必填占位符（5.8 会 array_shift 兜底），
+    // 这里恢复旧行为：把按参数名对不上的字符串键按顺序填补到仍缺失的必填参数上
+    $route = \Illuminate\Support\Facades\Route::getRoutes()->getByName($name);
+    if ($route) {
+        $paramNames = $route->parameterNames();
+        $optional = method_exists($route, 'getOptionalParameterNames') ? $route->getOptionalParameterNames() : [];
+        $missing = array_values(array_diff($paramNames, array_keys($parameters), $optional));
+        if ($missing) {
+            foreach (array_keys($parameters) as $k) {
+                if (!$missing) {
+                    break;
+                }
+                if (is_string($k) && !in_array($k, $paramNames, true)) {
+                    $parameters[array_shift($missing)] = $parameters[$k];
+                    unset($parameters[$k]);
+                }
+            }
+        }
+    }
     foreach ($parameters as $k => $v) {
         $parameters[$k] = urlencode($v);
     }

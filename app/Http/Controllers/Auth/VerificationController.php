@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Foundation\Auth\VerifiesEmails;
+use Illuminate\Http\Request;
 
 class VerificationController extends Controller
 {
@@ -37,5 +38,17 @@ class VerificationController extends Controller
         $this->middleware('auth');
         $this->middleware('signed')->only('verify');
         $this->middleware('throttle:6,1')->only('verify', 'resend');
+    }
+
+    /**
+     * 邮箱验证提示页（覆写以补传布局所需的 $op 变量）
+     *
+     * @param Request $request
+     *
+     * @return \Illuminate\Contracts\View\View
+     */
+    public function show(Request $request)
+    {
+        return view('auth.verify', ['op' => 'verify']);
     }
 }

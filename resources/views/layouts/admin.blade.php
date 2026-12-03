@@ -21,6 +21,9 @@
                 <a class="nav-link {{ $op == 'catalogs' ? 'active':'' }}" href="{!! wzRoute('admin:catalogs') !!}">
                     <i class="fa fa-folder-open"></i> 项目目录管理
                 </a>
+                <a class="nav-link {{ $op == 'settings' ? 'active':'' }}" href="{{ wzRoute('admin:settings') }}">
+                    <i class="fa fa-cog mr-2"></i> 系统设置
+                </a>
             </nav>
         </div>
         <div class="col-12 col-lg-9 ">

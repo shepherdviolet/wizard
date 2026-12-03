@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'password' => '密码至少应为6个字符并且必须与重复密码相同。',
+    'password' => '密码至少应为8个字符并且必须与重复密码相同。',
     'reset'    => '您的密码已经重置!',
     'sent'     => '我们给您发送了一封带有密码重置链接的邮件，请注意查收!',
     'token'    => '密码重置链接已失效。',
@@ -29,8 +29,9 @@ return [
         'original_password_unmatch'   => '原始密码不匹配',
         'new_password_required'       => '新密码不能为空',
         'new_password_invalidate'     => '新密码不合法',
-        'new_password_at_least'       => '新密码至少为6位字符',
+        'new_password_at_least'       => '新密码至少为8位字符',
         'new_password_confirm_failed' => '两次输入的密码不匹配',
+        'password_strength'           => '新密码不满足系统设置的密码强度要求',
     ]
 
 ];

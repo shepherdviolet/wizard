@@ -103,9 +103,16 @@ Route::group(['middleware' => 'locale'], function () {
 
                 // 用户管理
                 Route::get('/users', 'UserController@users')->name('users');
+                Route::get('/users/create', 'UserController@createUser')->name('users:create');
+                Route::post('/users', 'UserController@createUserHandle')->name('users:create:handle');
                 Route::get('/users/{id}', 'UserController@user')->name('user');
                 Route::post('/users/{id}', 'UserController@updateUser')->name('user:update');
+                Route::post('/users/{id}/password', 'UserController@resetPassword')->name('user:reset-password');
                 Route::post('/users/{id}/groups', 'UserController@joinGroup')->name('user:join-group');
+
+                // 系统设置
+                Route::get('/settings', 'SystemSettingController@settings')->name('settings');
+                Route::post('/settings', 'SystemSettingController@save')->name('settings:save');
 
                 // 项目目录管理
                 Route::get('/catalogs', 'CatalogController@catalogs')->name('catalogs');

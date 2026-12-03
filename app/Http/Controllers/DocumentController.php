@@ -440,9 +440,9 @@ class DocumentController extends Controller
      *
      * @return \Illuminate\Contracts\Routing\ResponseFactory|\Symfony\Component\HttpFoundation\Response
      */
-    public function getSwagger($id, $page_id)
+    public function getSwagger(Request $request, $id, $page_id)
     {
-        $yaml = $this->getSwaggerContent($id, $page_id);
+        $yaml = $this->getSwaggerContent($request, $id, $page_id);
         if (isJson($yaml)) {
             $formatter = Formatter::make($yaml, Formatter::JSON);
             return response($formatter->toYaml());
@@ -459,9 +459,9 @@ class DocumentController extends Controller
      *
      * @return mixed
      */
-    public function getJson($id, $page_id)
+    public function getJson(Request $request, $id, $page_id)
     {
-        $yaml = $this->getSwaggerContent($id, $page_id);
+        $yaml = $this->getSwaggerContent($request, $id, $page_id);
         if (isJson($yaml)) {
             $jsonContent = $yaml;
         } else {

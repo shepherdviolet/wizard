@@ -10,7 +10,12 @@
 @endsection
 @section('admin-content')
     <div class="card card-white">
-        <div class="card-header">搜索</div>
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>搜索</span>
+            <a class="btn btn-sm btn-raised btn-primary" href="{{ wzRoute('admin:users:create') }}">
+                <i class="fa fa-user-plus mr-1"></i> 创建用户
+            </a>
+        </div>
         <div class="card-body">
             <form method="get"
                   action="{!! wzRoute('admin:users') !!}">
@@ -69,6 +74,11 @@
                         <a href="{{ wzRoute('admin:user', ['id' => $user->id]) }}">
                             <i class="material-icons" title="管理">create</i>
                         </a>
+                        @if($user->id != Auth::user()->id && !(ldap_enabled() && !empty($user->objectguid)))
+                            <a href="{{ wzRoute('admin:user', ['id' => $user->id, 'tab' => 'reset-password']) }}">
+                                <i class="material-icons text-info" title="重置密码">vpn_key</i>
+                            </a>
+                        @endif
                         @canBeImpersonated($user)
                         <a href="#" wz-form-submit data-form="#form-impersonate-{{ $user->id }}">
                             <i class="material-icons text-warning" title="扮演">transfer_within_a_station</i>

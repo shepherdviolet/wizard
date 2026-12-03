@@ -14,6 +14,7 @@ use App\Repositories\Document;
 use App\Repositories\Group;
 use App\Repositories\InvitationCode;
 use App\Repositories\Project;
+use App\Repositories\SystemSetting;
 use App\Repositories\Template;
 use App\Repositories\User;
 use Carbon\Carbon;
@@ -41,6 +42,7 @@ class AppServiceProvider extends ServiceProvider
         $this->addCheckUserPasswordRules('user_password');
         $this->addUsernameUniqueRules('username_unique');
         $this->addInvitationCodeRules('invitation_code');
+        $this->addPasswordStrengthRules('password_strength');
 
         // 在日志中输出sql历史
        \DB::listen(function (QueryExecuted $query) {
@@ -216,6 +218,25 @@ class AppServiceProvider extends ServiceProvider
                 }
 
                 return !$template->exists();
+            }
+        );
+    }
+
+    /**
+     * 添加密码强度校验规则
+     *
+     * 密码强度规则保存在系统设置中（wz_system_settings 表），
+     * 未配置规则或规则非法时不做限制。
+     *
+     * @param string $ruleName
+     */
+    private function addPasswordStrengthRules(string $ruleName)
+    {
+        $this->registerValidationRule(
+            $ruleName,
+            __('passwords.validation.password_strength'),
+            function ($attribute, $value, $parameters, $validator) {
+                return SystemSetting::checkPasswordStrength($value);
             }
         );
     }

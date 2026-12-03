@@ -21,6 +21,9 @@
         <li class="nav-item">
             <a class="nav-link" id="project-tab" data-toggle="tab" href="#project" role="tab" aria-controls="project" aria-selected="false">项目</a>
         </li>
+        <li class="nav-item">
+            <a class="nav-link" id="reset-password-tab" data-toggle="tab" href="#reset-password" role="tab" aria-controls="reset-password" aria-selected="false">重置密码</a>
+        </li>
     </ul>
     <div class="tab-content" id="myTabContent">
         <div class="tab-pane fade show active" id="basic" role="tabpanel" aria-labelledby="basic-tab">
@@ -180,6 +183,43 @@
                     @endforelse
                     </tbody>
                 </table>
+            </div>
+        </div>
+        <div class="tab-pane fade" id="reset-password" role="tabpanel" aria-labelledby="reset-password-tab">
+            <div class="card card-white">
+                <div class="card-header">重置密码</div>
+                <div class="card-body">
+                    @if($user->id == Auth::user()->id)
+                        <div class="alert alert-warning" role="alert">
+                            不能重置当前登录用户自己的密码，请在个人中心的“修改密码”中操作。
+                        </div>
+                    @elseif(ldap_enabled() && !empty($user->objectguid))
+                        <div class="alert alert-warning" role="alert">
+                            该用户为 LDAP 用户，密码由 LDAP 服务器管理，无法在此重置。
+                        </div>
+                    @else
+                        <form method="post" action="{{ wzRoute('admin:user:reset-password', ['id' => $user->id]) }}" style="max-width: 300px;">
+                            {{ csrf_field() }}
+                            <div class="form-group">
+                                <label for="reset-password-new" class="bmd-label-floating">新密码</label>
+                                <input id="reset-password-new" type="password" class="form-control" name="password" required>
+
+                                @if ($errors->has('password'))
+                                    <div class="invalid-feedback d-block">
+                                        {{ $errors->first('password') }}
+                                    </div>
+                                @endif
+                            </div>
+                            <div class="form-group">
+                                <label for="reset-password-confirm" class="bmd-label-floating">重复新密码</label>
+                                <input id="reset-password-confirm" type="password" class="form-control" name="password_confirmation" required>
+                            </div>
+                            <div class="form-group">
+                                <button type="submit" class="btn btn-success btn-raised">重置密码</button>
+                            </div>
+                        </form>
+                    @endif
+                </div>
             </div>
         </div>
     </div>

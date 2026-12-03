@@ -28,6 +28,20 @@ class ResetPasswordController extends Controller
     protected $redirectTo = '/home';
 
     /**
+     * Get the password reset validation rules.
+     *
+     * @return array
+     */
+    protected function rules()
+    {
+        return [
+            'token' => 'required',
+            'email' => 'required|email',
+            'password' => ['required', 'min:8', 'confirmed', 'password_strength'],
+        ];
+    }
+
+    /**
      * Create a new controller instance.
      *
      * @return void

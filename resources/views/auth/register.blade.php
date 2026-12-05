@@ -2,7 +2,8 @@
 @section('title', __('common.register'))
 @section('content')
 
-    <form class="form-signin" method="POST" action="{{ wzRoute('register') }}">
+    <form class="form-signin" method="POST" action="{{ wzRoute('register') }}"
+          data-password-encrypt="{{ wzRoute('password:public-key') }}">
         {{--<img class="mb-4" src="/assets/wizard.svg" alt="" height="100">--}}
         <h1 class="h3 mb-3 font-weight-normal">@lang('common.register')</h1>
 

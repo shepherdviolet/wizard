@@ -1,7 +1,8 @@
 @extends('layouts.login')
 @section('title', __('common.change_password'))
 @section('content')
-    <form class="form-signin" method="POST" action="{{ wzRoute('password.request') }}">
+    <form class="form-signin" method="POST" action="{{ wzRoute('password.request') }}"
+          data-password-encrypt="{{ wzRoute('password:public-key') }}">
         {{ csrf_field() }}
         <input type="hidden" name="token" value="{{ $token }}">
         {{--<img class="mb-4" src="/assets/wizard.svg" alt="" height="100">--}}

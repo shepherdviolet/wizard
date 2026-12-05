@@ -1,7 +1,8 @@
 @extends('layouts.login')
 @section('title', __('common.login'))
 @section('content')
-    <form class="form-signin" method="POST" action="{{ wzRoute('login') }}">
+    <form class="form-signin" method="POST" action="{{ wzRoute('login') }}"
+          data-password-encrypt="{{ wzRoute('password:public-key') }}">
         {{--<img class="mb-4" src="/assets/wizard.svg" alt="" height="100">--}}
         <h1 class="h3 mb-3 font-weight-normal">@lang('common.login')</h1>
 

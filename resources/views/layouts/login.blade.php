@@ -99,6 +99,7 @@
 {{--<script src="/assets/vendor/bootstrap/js/bootstrap.min.js"></script>--}}
 <script src="{{ cdn_resource('/assets/vendor/popper.js') }}"></script>
 <script src="{{ cdn_resource('/assets/vendor/bootstrap-material-design/js/bootstrap-material-design.min.js') }}"></script>
+<script src="/assets/js/password-encrypt.js?{{ resourceVersion() }}"></script>
 
 @stack('script')
 

@@ -16,6 +16,12 @@ class SystemSetting extends Repository
     /** 密码强度规则（正则表达式）设置项名称 */
     const KEY_PASSWORD_STRENGTH_RULE = 'password_strength_rule';
 
+    /** 密码传输加密使用的 RSA 公钥（PEM 格式）设置项名称 */
+    const KEY_PASSWORD_RSA_PUBLIC_KEY = 'password_rsa_public_key';
+
+    /** 密码传输加密使用的 RSA 私钥（PEM 格式）设置项名称 */
+    const KEY_PASSWORD_RSA_PRIVATE_KEY = 'password_rsa_private_key';
+
     protected $table = 'wz_system_settings';
 
     protected $fillable = ['name', 'value'];
@@ -132,5 +138,118 @@ class SystemSetting extends Repository
         }
 
         return preg_match($pattern, (string)$password) === 1;
+    }
+
+    /**
+     * 获取密码传输加密使用的 RSA 公钥（PEM 格式）
+     *
+     * @return string 未配置时返回空字符串
+     */
+    public static function passwordRsaPublicKey(): string
+    {
+        return trim(self::get(self::KEY_PASSWORD_RSA_PUBLIC_KEY));
+    }
+
+    /**
+     * 获取密码传输加密使用的 RSA 私钥（PEM 格式）
+     *
+     * @return string 未配置时返回空字符串
+     */
+    public static function passwordRsaPrivateKey(): string
+    {
+        return trim(self::get(self::KEY_PASSWORD_RSA_PRIVATE_KEY));
+    }
+
+    /**
+     * 是否启用了密码传输加密（公钥和私钥都配置时才启用）
+     *
+     * @return bool
+     */
+    public static function passwordEncryptionEnabled(): bool
+    {
+        return self::passwordRsaPublicKey() !== '' && self::passwordRsaPrivateKey() !== '';
+    }
+
+    /**
+     * 使用 RSA 私钥解密前端提交的密码（Base64 编码的密文）
+     *
+     * @param string $payload Base64 编码的密文
+     *
+     * @return string|null 解密失败时返回 null
+     */
+    public static function decryptPassword(string $payload): ?string
+    {
+        $privateKey = self::passwordRsaPrivateKey();
+        if ($privateKey === '') {
+            return null;
+        }
+
+        $cipher = base64_decode($payload, true);
+        if ($cipher === false || $cipher === '') {
+            return null;
+        }
+
+        $key = openssl_pkey_get_private($privateKey);
+        if ($key === false) {
+            \Log::error('invalid_password_rsa_private_key', ['error' => openssl_error_string()]);
+            return null;
+        }
+
+        $decrypted = '';
+        if (!openssl_private_decrypt($cipher, $decrypted, $key, OPENSSL_PKCS1_PADDING)) {
+            \Log::warning('password_decrypt_failed', ['error' => openssl_error_string()]);
+            return null;
+        }
+
+        return $decrypted;
+    }
+
+    /**
+     * 校验 RSA 公私钥配置
+     *
+     * @param string $publicKey
+     * @param string $privateKey
+     *
+     * @return string|null 校验通过返回 null，否则返回错误信息
+     */
+    public static function validateRsaKeyPair(string $publicKey, string $privateKey): ?string
+    {
+        $publicKey = trim($publicKey);
+        $privateKey = trim($privateKey);
+
+        // 公钥和私钥必须同时配置或同时留空（同时留空表示密码明文传输）
+        if (($publicKey === '') !== ($privateKey === '')) {
+            return '公钥和私钥必须同时配置，或者同时留空以使用明文传输';
+        }
+        if ($publicKey === '') {
+            return null;
+        }
+
+        $publicRes = @openssl_pkey_get_public($publicKey);
+        if ($publicRes === false) {
+            return '公钥不是合法的 PEM 格式，请粘贴完整的 RSA 公钥';
+        }
+
+        $privateRes = @openssl_pkey_get_private($privateKey);
+        if ($privateRes === false) {
+            return '私钥不是合法的 PEM 格式，请粘贴完整的、未加密的 RSA 私钥';
+        }
+
+        $publicDetails = openssl_pkey_get_details($publicRes);
+        $privateDetails = openssl_pkey_get_details($privateRes);
+        if (($publicDetails['type'] ?? null) !== OPENSSL_KEYTYPE_RSA
+            || ($privateDetails['type'] ?? null) !== OPENSSL_KEYTYPE_RSA) {
+            return '仅支持 RSA 类型的公私钥';
+        }
+
+        if (($privateDetails['bits'] ?? 0) < 1024) {
+            return 'RSA 密钥长度至少为 1024 位';
+        }
+
+        if (($publicDetails['rsa']['n'] ?? '') !== ($privateDetails['rsa']['n'] ?? '')) {
+            return '公钥与私钥不匹配，请检查是否来自同一对密钥';
+        }
+
+        return null;
     }
 }

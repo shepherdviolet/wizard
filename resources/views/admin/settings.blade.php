@@ -36,6 +36,44 @@
                     <div class="invalid-feedback d-block">{{ $errors->first('password_strength_rule') }}</div>
                 @endif
 
+                <hr>
+
+                <div class="form-group">
+                    <label for="password-rsa-public-key" class="bmd-label-floating">密码传输加密公钥（PEM 格式）</label>
+                    <textarea id="password-rsa-public-key" name="password_rsa_public_key" class="form-control"
+                              rows="8" style="font-family: monospace; font-size: 12px;"
+                              placeholder="-----BEGIN PUBLIC KEY-----">{{ old('password_rsa_public_key', $password_rsa_public_key) }}</textarea>
+                    <small class="form-text text-muted">
+                        登录、注册、修改密码、重置密码时，前端会使用该公钥加密密码后再提交（RSA1024，PKCS#1 v1.5）。<br>
+                        公钥和私钥必须同时配置；两者都留空时密码将明文传输。<br>
+                        使用默认 RSA1024 密钥时，单次最多加密 117 字节（约 39 个汉字）；密钥更长时上限相应增大。
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="password-rsa-private-key" class="bmd-label-floating">密码传输加密私钥（PEM 格式）</label>
+                    <textarea id="password-rsa-private-key" name="password_rsa_private_key" class="form-control"
+                              rows="12" style="font-family: monospace; font-size: 12px;"
+                              placeholder="-----BEGIN RSA PRIVATE KEY-----">{{ old('password_rsa_private_key', $password_rsa_private_key) }}</textarea>
+                    <small class="form-text text-muted">
+                        私钥仅保存在服务端，用于解密前端提交的密码，请勿泄露。<br>
+                        支持 PKCS#1（<code>BEGIN RSA PRIVATE KEY</code>）和 PKCS#8（<code>BEGIN PRIVATE KEY</code>）格式，密钥长度至少 1024 位。<br>
+                        系统默认密钥硬编码在数据库迁移文件中，正式环境建议重新生成并替换。
+                    </small>
+                    @if($password_encryption_enabled)
+                        <div class="mt-2"><span class="badge badge-success">当前状态：已启用密码传输加密</span></div>
+                    @else
+                        <div class="mt-2"><span class="badge badge-secondary">当前状态：未启用密码传输加密（明文传输）</span></div>
+                    @endif
+                </div>
+
+                @if($errors->has('password_rsa_public_key'))
+                    <div class="invalid-feedback d-block">{{ $errors->first('password_rsa_public_key') }}</div>
+                @endif
+                @if($errors->has('password_rsa_private_key'))
+                    <div class="invalid-feedback d-block">{{ $errors->first('password_rsa_private_key') }}</div>
+                @endif
+
                 <div class="form-group">
                     <button type="submit" class="btn btn-success btn-raised">保存</button>
                 </div>

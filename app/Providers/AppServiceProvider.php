@@ -46,9 +46,17 @@ class AppServiceProvider extends ServiceProvider
 
         // 在日志中输出sql历史
        \DB::listen(function (QueryExecuted $query) {
+           // 系统设置中的 RSA 私钥等敏感绑定值不写入日志，避免私钥随日志泄露
+           $bindings = array_map(function ($binding) {
+               if (is_string($binding) && preg_match('/-----BEGIN [A-Z ]*PRIVATE KEY-----/', $binding)) {
+                   return '[redacted private key]';
+               }
+               return $binding;
+           }, $query->bindings);
+
            \Log::debug('sql_execute', [
                'sql'   => $query->sql,
-               'binds' => $query->bindings,
+               'binds' => $bindings,
            ]);
        });
     }

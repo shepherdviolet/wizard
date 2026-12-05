@@ -20,6 +20,10 @@
 
 use Illuminate\Support\Facades\Route;
 
+// 密码传输加密使用的 RSA 公钥（登录、注册、修改/重置密码页面在提交前获取）
+Route::get('/password-public-key', 'SystemSettingController@passwordPublicKey')
+     ->name('password:public-key');
+
 Route::group(['middleware' => 'locale'], function () {
     // 如果启用 LDAP ，则不允许用户注册和重置密码
     $ldapDisabled = !ldap_enabled();

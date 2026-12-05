@@ -198,7 +198,8 @@
                             该用户为 LDAP 用户，密码由 LDAP 服务器管理，无法在此重置。
                         </div>
                     @else
-                        <form method="post" action="{{ wzRoute('admin:user:reset-password', ['id' => $user->id]) }}" style="max-width: 300px;">
+                        <form method="post" action="{{ wzRoute('admin:user:reset-password', ['id' => $user->id]) }}"
+                              data-password-encrypt="{{ wzRoute('password:public-key') }}" style="max-width: 300px;">
                             {{ csrf_field() }}
                             <div class="form-group">
                                 <label for="reset-password-new" class="bmd-label-floating">新密码</label>

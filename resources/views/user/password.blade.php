@@ -11,7 +11,8 @@
 @section('user-content')
     <div class="card card-white">
         <div class="card-body">
-            <form class="form-horizontal" method="post" action="{{ wzRoute('user:password:handle') }}">
+            <form class="form-horizontal" method="post" action="{{ wzRoute('user:password:handle') }}"
+                  data-password-encrypt="{{ wzRoute('password:public-key') }}">
                 {{ csrf_field() }}
                 <div class="form-group">
                     <label for="editor-original_password" class="bmd-label-floating">@lang('passwords.original_password')</label>

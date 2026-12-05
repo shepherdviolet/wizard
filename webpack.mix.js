@@ -12,4 +12,6 @@ let mix = require('laravel-mix');
  */
 
 mix.js('resources/assets/js/app.js', 'public/js').vue()
+   // 密码传输加密（RSA 公钥加密），独立打包，供登录、注册、密码修改等页面使用
+   .js('resources/assets/js/password-encrypt.js', 'public/assets/js')
    .sass('resources/assets/sass/app.scss', 'public/css');

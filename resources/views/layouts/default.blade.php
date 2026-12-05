@@ -99,6 +99,7 @@
 <script src="{{ cdn_resource('/assets/vendor/axios.min.js') }}"></script>
 <script src="/assets/js/wizard.js?{{ resourceVersion() }}"></script>
 <script src="/assets/js/app.js?{{ resourceVersion() }}"></script>
+<script src="/assets/js/password-encrypt.js?{{ resourceVersion() }}"></script>
 <script src="{{ cdn_resource('/assets/js/tagmanager.js') }}"></script>
 
 @stack('script-pre')

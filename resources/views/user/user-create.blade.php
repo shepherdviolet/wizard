@@ -13,7 +13,8 @@
     <div class="card card-white">
         <div class="card-header">创建用户</div>
         <div class="card-body">
-            <form method="post" action="{{ wzRoute('admin:users:create:handle') }}" style="max-width: 300px;">
+            <form method="post" action="{{ wzRoute('admin:users:create:handle') }}"
+                  data-password-encrypt="{{ wzRoute('password:public-key') }}" style="max-width: 300px;">
                 {{ csrf_field() }}
 
                 <div class="form-group">

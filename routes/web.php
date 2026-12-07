@@ -117,6 +117,9 @@ Route::group(['middleware' => 'locale'], function () {
                 // 系统设置
                 Route::get('/settings', 'SystemSettingController@settings')->name('settings');
                 Route::post('/settings', 'SystemSettingController@save')->name('settings:save');
+                // 随机生成密码传输加密使用的 RSA 公私钥并直接保存
+                Route::post('/settings/generate-rsa-key-pair', 'SystemSettingController@generatePasswordRsaKeyPair')
+                     ->name('settings:generate-rsa-key-pair');
 
                 // 项目目录管理
                 Route::get('/catalogs', 'CatalogController@catalogs')->name('catalogs');

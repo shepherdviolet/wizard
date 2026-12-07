@@ -8,8 +8,9 @@
 /**
  * 密码传输加密
  *
- * 带有 data-password-encrypt="<公钥接口地址>" 属性的表单，在提交前从服务端
- * 获取 RSA 公钥，并将表单中的密码字段使用 RSA（PKCS#1 v1.5）加密后提交。
+ * 带有 data-password-encrypt="<公钥接口地址>" 属性的表单，在每次提交前都从
+ * 服务端获取最新的 RSA 公钥，并将表单中的密码字段使用 RSA（PKCS#1 v1.5）
+ * 加密后提交。这样管理员更换公私钥后，已打开的页面再次提交也会立即使用新公钥。
  * 服务端未配置公私钥（接口返回的 public_key 为空）时，保持明文提交。
  */
 import JSEncrypt from 'jsencrypt';
@@ -17,28 +18,15 @@ import JSEncrypt from 'jsencrypt';
 (function () {
     'use strict';
 
-    var keyCache = {};
     var DEFAULT_ERROR = '密码加密失败，请刷新页面后重试';
 
     /**
-     * 获取公钥（同一接口地址只请求一次）
+     * 获取公钥（每次提交时重新获取，确保密钥更换后立即生效）
      *
      * @param {string}   url
      * @param {Function} callback function (error, publicKey)
      */
     function requestPublicKey(url, callback) {
-        var cached = keyCache[url];
-        if (cached) {
-            if (cached.done) {
-                callback(cached.error, cached.key);
-            } else {
-                cached.callbacks.push(callback);
-            }
-            return;
-        }
-
-        cached = keyCache[url] = { done: false, callbacks: [callback] };
-
         window.jQuery.ajax({
             url: url,
             type: 'GET',
@@ -46,22 +34,10 @@ import JSEncrypt from 'jsencrypt';
             cache: false,
             headers: { 'Accept': 'application/json' }
         }).done(function (data) {
-            cached.done = true;
-            cached.key = data && typeof data.public_key === 'string' ? data.public_key : '';
-            dispatch(cached);
+            callback(null, data && typeof data.public_key === 'string' ? data.public_key : '');
         }).fail(function () {
-            cached.done = true;
-            cached.error = '无法获取密码加密公钥，请刷新页面后重试';
-            dispatch(cached);
+            callback('无法获取密码加密公钥，请刷新页面后重试');
         });
-    }
-
-    function dispatch(cached) {
-        var callbacks = cached.callbacks;
-        cached.callbacks = [];
-        for (var i = 0; i < callbacks.length; i++) {
-            callbacks[i](cached.error, cached.key);
-        }
     }
 
     function showError(form, message) {
@@ -172,8 +148,6 @@ import JSEncrypt from 'jsencrypt';
             if (!form.getAttribute('data-password-encrypt')) {
                 continue;
             }
-            // 提前预取公钥，减少首次提交的等待
-            requestPublicKey(form.getAttribute('data-password-encrypt'), function () {});
             form.addEventListener('submit', onSubmit);
         }
     }
